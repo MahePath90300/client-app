@@ -1,33 +1,62 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import './App.css';
+import axios from 'axios';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [inputDataUser, setInputDataUser] = useState("");
+  const [inputDataPhone, setInputDataPhone] = useState("");
+  const [responseData, setResponseData] = useState({})
+  const userData = {userName:inputDataUser, phoneNumber:Number(inputDataPhone)}
+ function handleClick(){
+  const serverReq = axios.post("http://localhost:2020/std/save",userData)
+  serverReq.then((res)=>{
+    if(responseData!==null || undefined){
+setResponseData(res.data);  
+    }else{
+      setResponseData({});  
+    }
+  }).catch((error)=>{
+    console.error(error)
+  }).finally(()=>{
+    console.log("Ajax completed")
+  })
+ }
 
+ function handleName(e){
+ setInputDataUser(e.target.value)
+ }
+
+ function handlePhone(e){
+ setInputDataPhone(e.target.value)
+ }
+  
   return (
     <>
+     <div>
+      <p>
+        <label>User Name:</label>
+        <input type="text" onChange={handleName} name='userName'/>
+      </p>
+      <p>
+        <label>Phone Number:</label>
+        <input type="number" onChange={handlePhone} name='phoneNumber'/>
+      </p>
+      <p>
+        <button onClick={handleClick}>Submit</button>
+      </p>
       <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
         <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
+          {
+          (responseData.userName!==undefined || null ||"")?
+        responseData.userName:""
+        }
+        </p>
+        <p>
+        {(responseData.phoneNumber!==undefined || null ||"")?
+        responseData.phoneNumber:""}
         </p>
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
+     </div>
     </>
   )
 }
